@@ -1,0 +1,547 @@
+-- XBubble Auto Farm - FULL VERSION 🚀
+-- Fitur: Auto Craft + Inventory Monitor (Water, Sugar, Gelatin, Empty, Small/Medium/Large Marshmallow)
+
+local player = game.Players.LocalPlayer
+local craftingActive = false
+
+-- Tunggu player siap
+repeat wait() until player and player.Character and player.Character:FindFirstChild("Humanoid")
+
+-- HAPUS GUI LAMA KALAU ADA
+pcall(function()
+    local old = player.PlayerGui:FindFirstChild("XBubbleAutoFarm")
+    if old then old:Destroy() end
+end)
+
+wait(0.5)
+
+-- BUAT GUI BARU
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player.PlayerGui
+screenGui.Name = "XBubbleAutoFarm"
+screenGui.ResetOnSpawn = false
+screenGui.Enabled = true
+screenGui.DisplayOrder = 999
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- MAIN FRAME
+local mainFrame = Instance.new("Frame")
+mainFrame.Parent = screenGui
+mainFrame.Size = UDim2.new(0, 380, 0, 500)
+mainFrame.Position = UDim2.new(0.5, -190, 0.5, -250)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+mainFrame.BorderSizePixel = 2
+mainFrame.BorderColor3 = Color3.fromRGB(0, 200, 255)
+mainFrame.Active = true
+mainFrame.Draggable = true
+
+-- ROUNDED CORNERS
+local corner = Instance.new("UICorner")
+corner.Parent = mainFrame
+corner.CornerRadius = UDim.new(0, 10)
+
+-- TITLE
+local titleFrame = Instance.new("Frame")
+titleFrame.Parent = mainFrame
+titleFrame.Size = UDim2.new(1, 0, 0, 45)
+titleFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+titleFrame.BorderSizePixel = 0
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.Parent = titleFrame
+titleCorner.CornerRadius = UDim.new(0, 10)
+
+local title = Instance.new("TextLabel")
+title.Parent = titleFrame
+title.Size = UDim2.new(1, 0, 1, 0)
+title.Text = "✨ XBUBBLE AUTO FARM ✨"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.TextStrokeTransparency = 0.5
+title.TextStrokeColor3 = Color3.fromRGB(0, 200, 255)
+
+-- STATUS FRAME
+local statusFrame = Instance.new("Frame")
+statusFrame.Parent = mainFrame
+statusFrame.Size = UDim2.new(0.9, 0, 0, 35)
+statusFrame.Position = UDim2.new(0.05, 0, 0, 55)
+statusFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 50)
+statusFrame.BorderSizePixel = 0
+
+local statusCorner = Instance.new("UICorner")
+statusCorner.Parent = statusFrame
+statusCorner.CornerRadius = UDim.new(0, 8)
+
+local statusText = Instance.new("TextLabel")
+statusText.Parent = statusFrame
+statusText.Size = UDim2.new(1, -10, 1, 0)
+statusText.Position = UDim2.new(0, 10, 0, 0)
+statusText.Text = "⚡ Status: Idle"
+statusText.TextColor3 = Color3.fromRGB(255, 255, 0)
+statusText.BackgroundTransparency = 1
+statusText.Font = Enum.Font.GothamSemibold
+statusText.TextSize = 14
+statusText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- TIMER FRAME
+local timerFrame = Instance.new("Frame")
+timerFrame.Parent = mainFrame
+timerFrame.Size = UDim2.new(0.9, 0, 0, 35)
+timerFrame.Position = UDim2.new(0.05, 0, 0, 95)
+timerFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 50)
+timerFrame.BorderSizePixel = 0
+
+local timerCorner = Instance.new("UICorner")
+timerCorner.Parent = timerFrame
+timerCorner.CornerRadius = UDim.new(0, 8)
+
+local timerText = Instance.new("TextLabel")
+timerText.Parent = timerFrame
+timerText.Size = UDim2.new(1, -10, 1, 0)
+timerText.Position = UDim2.new(0, 10, 0, 0)
+timerText.Text = "⏱️ Timer: -"
+timerText.TextColor3 = Color3.fromRGB(255, 255, 255)
+timerText.BackgroundTransparency = 1
+timerText.Font = Enum.Font.Gotham
+timerText.TextSize = 14
+timerText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- BAHAN BAKU FRAME
+local bahanFrame = Instance.new("Frame")
+bahanFrame.Parent = mainFrame
+bahanFrame.Size = UDim2.new(0.9, 0, 0, 140)
+bahanFrame.Position = UDim2.new(0.05, 0, 0, 140)
+bahanFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+bahanFrame.BorderSizePixel = 0
+
+local bahanCorner = Instance.new("UICorner")
+bahanCorner.Parent = bahanFrame
+bahanCorner.CornerRadius = UDim.new(0, 8)
+
+local bahanTitle = Instance.new("TextLabel")
+bahanTitle.Parent = bahanFrame
+bahanTitle.Size = UDim2.new(1, 0, 0, 25)
+bahanTitle.Text = "📦 BAHAN BAKU"
+bahanTitle.TextColor3 = Color3.fromRGB(255, 200, 100)
+bahanTitle.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+bahanTitle.Font = Enum.Font.GothamBold
+bahanTitle.TextSize = 14
+
+-- WATER
+local waterFrame = Instance.new("Frame")
+waterFrame.Parent = bahanFrame
+waterFrame.Size = UDim2.new(0.95, 0, 0, 25)
+waterFrame.Position = UDim2.new(0.025, 0, 0, 30)
+waterFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 40)
+waterFrame.BorderSizePixel = 0
+
+local waterCorner = Instance.new("UICorner")
+waterCorner.Parent = waterFrame
+waterCorner.CornerRadius = UDim.new(0, 5)
+
+local waterText = Instance.new("TextLabel")
+waterText.Parent = waterFrame
+waterText.Size = UDim2.new(1, -10, 1, 0)
+waterText.Position = UDim2.new(0, 10, 0, 0)
+waterText.Text = "💧 Water: 0"
+waterText.TextColor3 = Color3.fromRGB(0, 255, 255)
+waterText.BackgroundTransparency = 1
+waterText.Font = Enum.Font.Gotham
+waterText.TextSize = 13
+waterText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- SUGAR
+local sugarFrame = Instance.new("Frame")
+sugarFrame.Parent = bahanFrame
+sugarFrame.Size = UDim2.new(0.95, 0, 0, 25)
+sugarFrame.Position = UDim2.new(0.025, 0, 0, 58)
+sugarFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 40)
+sugarFrame.BorderSizePixel = 0
+
+local sugarCorner = Instance.new("UICorner")
+sugarCorner.Parent = sugarFrame
+sugarCorner.CornerRadius = UDim.new(0, 5)
+
+local sugarText = Instance.new("TextLabel")
+sugarText.Parent = sugarFrame
+sugarText.Size = UDim2.new(1, -10, 1, 0)
+sugarText.Position = UDim2.new(0, 10, 0, 0)
+sugarText.Text = "🍬 Sugar Block Bag: 0"
+sugarText.TextColor3 = Color3.fromRGB(255, 255, 0)
+sugarText.BackgroundTransparency = 1
+sugarText.Font = Enum.Font.Gotham
+sugarText.TextSize = 13
+sugarText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- GELATIN
+local gelatinFrame = Instance.new("Frame")
+gelatinFrame.Parent = bahanFrame
+gelatinFrame.Size = UDim2.new(0.95, 0, 0, 25)
+gelatinFrame.Position = UDim2.new(0.025, 0, 0, 86)
+gelatinFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 40)
+gelatinFrame.BorderSizePixel = 0
+
+local gelatinCorner = Instance.new("UICorner")
+gelatinCorner.Parent = gelatinFrame
+gelatinCorner.CornerRadius = UDim.new(0, 5)
+
+local gelatinText = Instance.new("TextLabel")
+gelatinText.Parent = gelatinFrame
+gelatinText.Size = UDim2.new(1, -10, 1, 0)
+gelatinText.Position = UDim2.new(0, 10, 0, 0)
+gelatinText.Text = "🧪 Gelatin: 0"
+gelatinText.TextColor3 = Color3.fromRGB(255, 105, 180)
+gelatinText.BackgroundTransparency = 1
+gelatinText.Font = Enum.Font.Gotham
+gelatinText.TextSize = 13
+gelatinText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- EMPTY BAG
+local emptyFrame = Instance.new("Frame")
+emptyFrame.Parent = bahanFrame
+emptyFrame.Size = UDim2.new(0.95, 0, 0, 25)
+emptyFrame.Position = UDim2.new(0.025, 0, 0, 114)
+emptyFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 40)
+emptyFrame.BorderSizePixel = 0
+
+local emptyCorner = Instance.new("UICorner")
+emptyCorner.Parent = emptyFrame
+emptyCorner.CornerRadius = UDim.new(0, 5)
+
+local emptyText = Instance.new("TextLabel")
+emptyText.Parent = emptyFrame
+emptyText.Size = UDim2.new(1, -10, 1, 0)
+emptyText.Position = UDim2.new(0, 10, 0, 0)
+emptyText.Text = "🛍️ Empty Bag: 0"
+emptyText.TextColor3 = Color3.fromRGB(255, 255, 255)
+emptyText.BackgroundTransparency = 1
+emptyText.Font = Enum.Font.Gotham
+emptyText.TextSize = 13
+emptyText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- MARSHMALLOW FRAME
+local marshFrame = Instance.new("Frame")
+marshFrame.Parent = mainFrame
+marshFrame.Size = UDim2.new(0.9, 0, 0, 110)
+marshFrame.Position = UDim2.new(0.05, 0, 0, 290)
+marshFrame.BackgroundColor3 = Color3.fromRGB(40, 35, 50)
+marshFrame.BorderSizePixel = 0
+
+local marshCorner = Instance.new("UICorner")
+marshCorner.Parent = marshFrame
+marshCorner.CornerRadius = UDim.new(0, 8)
+
+local marshTitle = Instance.new("TextLabel")
+marshTitle.Parent = marshFrame
+marshTitle.Size = UDim2.new(1, 0, 0, 25)
+marshTitle.Text = "🍡 MARSHMALLOW BAGS"
+marshTitle.TextColor3 = Color3.fromRGB(255, 150, 255)
+marshTitle.BackgroundColor3 = Color3.fromRGB(50, 45, 60)
+marshTitle.Font = Enum.Font.GothamBold
+marshTitle.TextSize = 14
+
+-- SMALL
+local smallFrame = Instance.new("Frame")
+smallFrame.Parent = marshFrame
+smallFrame.Size = UDim2.new(0.95, 0, 0, 25)
+smallFrame.Position = UDim2.new(0.025, 0, 0, 30)
+smallFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+smallFrame.BorderSizePixel = 0
+
+local smallCorner = Instance.new("UICorner")
+smallCorner.Parent = smallFrame
+smallCorner.CornerRadius = UDim.new(0, 5)
+
+local smallText = Instance.new("TextLabel")
+smallText.Parent = smallFrame
+smallText.Size = UDim2.new(1, -10, 1, 0)
+smallText.Position = UDim2.new(0, 10, 0, 0)
+smallText.Text = "🟢 Small Marshmallow Bag: 0"
+smallText.TextColor3 = Color3.fromRGB(0, 255, 0)
+smallText.BackgroundTransparency = 1
+smallText.Font = Enum.Font.Gotham
+smallText.TextSize = 13
+smallText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- MEDIUM
+local mediumFrame = Instance.new("Frame")
+mediumFrame.Parent = marshFrame
+mediumFrame.Size = UDim2.new(0.95, 0, 0, 25)
+mediumFrame.Position = UDim2.new(0.025, 0, 0, 58)
+mediumFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+mediumFrame.BorderSizePixel = 0
+
+local mediumCorner = Instance.new("UICorner")
+mediumCorner.Parent = mediumFrame
+mediumCorner.CornerRadius = UDim.new(0, 5)
+
+local mediumText = Instance.new("TextLabel")
+mediumText.Parent = mediumFrame
+mediumText.Size = UDim2.new(1, -10, 1, 0)
+mediumText.Position = UDim2.new(0, 10, 0, 0)
+mediumText.Text = "🟡 Medium Marshmallow Bag: 0"
+mediumText.TextColor3 = Color3.fromRGB(255, 255, 0)
+mediumText.BackgroundTransparency = 1
+mediumText.Font = Enum.Font.Gotham
+mediumText.TextSize = 13
+mediumText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- LARGE
+local largeFrame = Instance.new("Frame")
+largeFrame.Parent = marshFrame
+largeFrame.Size = UDim2.new(0.95, 0, 0, 25)
+largeFrame.Position = UDim2.new(0.025, 0, 0, 86)
+largeFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+largeFrame.BorderSizePixel = 0
+
+local largeCorner = Instance.new("UICorner")
+largeCorner.Parent = largeFrame
+largeCorner.CornerRadius = UDim.new(0, 5)
+
+local largeText = Instance.new("TextLabel")
+largeText.Parent = largeFrame
+largeText.Size = UDim2.new(1, -10, 1, 0)
+largeText.Position = UDim2.new(0, 10, 0, 0)
+largeText.Text = "🔴 Large Marshmallow Bag: 0"
+largeText.TextColor3 = Color3.fromRGB(255, 0, 0)
+largeText.BackgroundTransparency = 1
+largeText.Font = Enum.Font.Gotham
+largeText.TextSize = 13
+largeText.TextXAlignment = Enum.TextXAlignment.Left
+
+-- BUTTON
+local button = Instance.new("TextButton")
+button.Parent = mainFrame
+button.Size = UDim2.new(0.8, 0, 0, 45)
+button.Position = UDim2.new(0.1, 0, 0, 410)
+button.Text = "🚀 START CRAFT"
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 18
+button.BorderSizePixel = 0
+
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.Parent = button
+buttonCorner.CornerRadius = UDim.new(0, 8)
+
+-- EFEK HOVER
+button.MouseEnter:Connect(function()
+    if craftingActive then
+        button.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+    else
+        button.BackgroundColor3 = Color3.fromRGB(50, 220, 50)
+    end
+    button.TextSize = 19
+end)
+
+button.MouseLeave:Connect(function()
+    if craftingActive then
+        button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    else
+        button.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+    end
+    button.TextSize = 18
+end)
+
+-- FUNGSI HITUNG INVENTORY
+local function countItems()
+    local counts = {
+        water = 0,
+        sugar = 0,
+        gelatin = 0,
+        empty = 0,
+        small = 0,
+        medium = 0,
+        large = 0
+    }
+    
+    if player.Backpack then
+        for _, item in ipairs(player.Backpack:GetChildren()) do
+            if item:IsA("Tool") then
+                local name = item.Name:lower()
+                
+                if name:find("water") then
+                    counts.water = counts.water + 1
+                elseif name:find("sugar") and name:find("block") or (name:find("sugar") and not name:find("marshmallow")) then
+                    counts.sugar = counts.sugar + 1
+                elseif name:find("gelatin") then
+                    counts.gelatin = counts.gelatin + 1
+                elseif name:find("empty") and name:find("bag") then
+                    counts.empty = counts.empty + 1
+                elseif (name:find("small") or name:find("kecil")) and name:find("marshmallow") then
+                    counts.small = counts.small + 1
+                elseif (name:find("medium") or name:find("sedang")) and name:find("marshmallow") then
+                    counts.medium = counts.medium + 1
+                elseif (name:find("large") or name:find("besar")) and name:find("marshmallow") then
+                    counts.large = counts.large + 1
+                end
+            end
+        end
+    end
+    
+    return counts
+end
+
+-- FUNGSI UPDATE DISPLAY
+local function updateDisplay()
+    local c = countItems()
+    waterText.Text = "💧 Water: " .. c.water
+    sugarText.Text = "🍬 Sugar Block Bag: " .. c.sugar
+    gelatinText.Text = "🧪 Gelatin: " .. c.gelatin
+    emptyText.Text = "🛍️ Empty Bag: " .. c.empty
+    smallText.Text = "🟢 Small Marshmallow Bag: " .. c.small
+    mediumText.Text = "🟡 Medium Marshmallow Bag: " .. c.medium
+    largeText.Text = "🔴 Large Marshmallow Bag: " .. c.large
+end
+
+-- FUNGSI UPDATE STATUS
+local function setStatus(text, timer)
+    statusText.Text = "⚡ Status: " .. text
+    if timer then
+        timerText.Text = "⏱️ Timer: " .. timer .. "s"
+    else
+        timerText.Text = "⏱️ Timer: -"
+    end
+end
+
+-- FUNGSI TEKAN E
+local function pressE()
+    game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.E, false, game)
+    wait(0.2)
+    game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.E, false, game)
+    wait(0.3)
+end
+
+-- FUNGSI CARI DAN PAKAI ITEM
+local function findAndUseItem(keyword, actionText, waitTime)
+    setStatus("Mencari " .. keyword .. "...")
+    
+    if player.Backpack then
+        for _, item in ipairs(player.Backpack:GetChildren()) do
+            if item:IsA("Tool") and item.Name:lower():find(keyword:lower()) then
+                setStatus("Memegang " .. item.Name)
+                
+                -- Equip item
+                local success = pcall(function()
+                    player.Character.Humanoid:EquipTool(item)
+                end)
+                
+                if success then
+                    wait(0.5)
+                    setStatus(actionText)
+                    pressE()
+                    
+                    if waitTime and waitTime > 0 then
+                        for i = waitTime, 1, -1 do
+                            if not craftingActive then break end
+                            setStatus(actionText .. " (" .. i .. "s)", i)
+                            wait(1)
+                        end
+                    end
+                    return true
+                end
+            end
+        end
+    end
+    
+    setStatus("⚠️ " .. keyword .. " tidak ditemukan!")
+    return false
+end
+
+-- FUNGSI AUTO CRAFT
+local function autoCraft()
+    while craftingActive do
+        updateDisplay()
+        
+        -- STEP 1: WATER
+        if not findAndUseItem("water", "Masukkan Water ke pot", 20) then
+            wait(3)
+            if not craftingActive then break end
+        end
+        
+        if not craftingActive then break end
+        updateDisplay()
+        
+        -- STEP 2: SUGAR
+        if not findAndUseItem("sugar", "Masukkan Sugar ke pot", 0) then
+            wait(3)
+            if not craftingActive then break end
+        end
+        
+        if not craftingActive then break end
+        updateDisplay()
+        
+        -- STEP 3: GELATIN
+        if not findAndUseItem("gelatin", "Masukkan Gelatin ke pot", 45) then
+            wait(3)
+            if not craftingActive then break end
+        end
+        
+        if not craftingActive then break end
+        updateDisplay()
+        
+        -- STEP 4: EMPTY BAG
+        if not findAndUseItem("empty", "Ambil Marshmallow", 0) then
+            wait(3)
+            if not craftingActive then break end
+        else
+            wait(1)
+            setStatus("Selesai! Ulangi...")
+            wait(2)
+        end
+        
+        updateDisplay()
+    end
+end
+
+-- TOMBOL START/STOP
+button.MouseButton1Click:Connect(function()
+    craftingActive = not craftingActive
+    
+    if craftingActive then
+        button.Text = "⛔ STOP CRAFT"
+        button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+        setStatus("Memulai...")
+        
+        -- Cek karakter
+        if not player.Character or not player.Character:FindFirstChild("Humanoid") then
+            setStatus("❌ Karakter error!")
+            craftingActive = false
+            button.Text = "🚀 START CRAFT"
+            button.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+            return
+        end
+        
+        coroutine.wrap(autoCraft)()
+    else
+        button.Text = "🚀 START CRAFT"
+        button.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+        setStatus("Idle")
+        timerText.Text = "⏱️ Timer: -"
+    end
+end)
+
+-- AUTO REFRESH INVENTORY (SETIAP 1 DETIK)
+spawn(function()
+    while true do
+        wait(1)
+        updateDisplay()
+    end
+end)
+
+-- ANTI AFK
+local vu = game:GetService("VirtualUser")
+player.Idled:Connect(function()
+    vu:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    wait(1)
+    vu:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+end)
+
+-- INITIAL DISPLAY
+setStatus("Siap - Dekati Pot")
+updateDisplay()
+
+print("✅ XBubble Auto Farm FULL VERSION loaded!")
